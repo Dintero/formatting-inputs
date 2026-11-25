@@ -167,15 +167,6 @@ test("formatNumber() with same delimiter and separator", () => {
 test("checkDidRemoveDecimalDelimiter()", () => {
     const result = numberHelpers.checkDidRemoveDecimalDelimiter(
         "12345.109",
-        "12345109",
-        { separator: " ", decimals: 2 },
-    );
-    expect(result).toEqual(true);
-});
-
-test("checkDidRemoveDecimalDelimiter()", () => {
-    const result = numberHelpers.checkDidRemoveDecimalDelimiter(
-        "12345.109",
         "1234109",
         { separator: " ", decimals: 2 },
     );

@@ -17,6 +17,7 @@
         "formatWithErrors": false
     },
     "javascript": {
+        "jsxRuntime": "reactClassic",
         "formatter": {
             "semicolons": "always",
             "trailingCommas": "all",
@@ -29,6 +30,11 @@
         "formatter": {
             "indentWidth": 4,
             "trailingCommas": "none"
+        }
+    },
+    "yaml": {
+        "formatter": {
+            "indentWidth": 2
         }
     }
 }

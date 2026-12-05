@@ -1,8 +1,7 @@
-import BlocksRangeInput from "./BlocksRangeInput";
 import type { BlocksRangeInputProps } from "./BlocksRangeInput";
-import NumberInput from "./NumberInput";
+import BlocksRangeInput from "./BlocksRangeInput";
 import type { NumberInputProps } from "./NumberInput";
-
-export { NumberInput, BlocksRangeInput };
+import NumberInput from "./NumberInput";
 
 export type { BlocksRangeInputProps, NumberInputProps };
+export { BlocksRangeInput, NumberInput };

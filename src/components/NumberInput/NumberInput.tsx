@@ -1,5 +1,4 @@
-import type React from "react";
-import { useMemo, useRef } from "react";
+import React, { useMemo, useRef } from "react";
 
 import {
     createBlurEventManipulator,

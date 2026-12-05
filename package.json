@@ -53,6 +53,6 @@
     },
     "resolutions": {
         "string-width": "^4",
-        "strip-ansi": "^6"
+        "strip-ansi": "^7.0.0"
     }
 }

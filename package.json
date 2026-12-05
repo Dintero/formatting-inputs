@@ -3,14 +3,43 @@
     "private": true,
     "version": "0.1.0",
     "type": "module",
+    "tsdown": {
+        "entry": {
+            "formatting-inputs.es": "src/components/index.ts"
+        },
+        "platform": "browser",
+        "suppressWarnings": [
+            "The `tsgo` generator on TypeScript 7.0 is deprecated"
+        ],
+        "hash": false,
+        "outputOptions": {
+            "entryFileNames": "[name].js",
+            "globals": {
+                "react": "React",
+                "react-dom": "ReactDOM"
+            }
+        },
+        "format": {
+            "esm": {
+                "dts": true
+            },
+            "umd": {
+                "entry": {
+                    "formatting-inputs.umd": "src/components/index.ts"
+                },
+                "globalName": "FormattingInputs",
+                "minify": true
+            }
+        }
+    },
     "scripts": {
         "dev": "vite",
-        "build": "tsc && vite build",
+        "build": "tsc && tsdown",
         "preview": "vite preview",
         "storybook": "storybook dev --no-version-updates",
         "build-storybook": "storybook build",
-        "lint": "yarn -s biome check",
-        "test": "vitest run"
+        "lint": "biome check",
+        "test": "vitest run --dir src"
     },
     "peerDependencies": {
         "react": "^18.2.0",
@@ -27,9 +56,9 @@
         "react": "18.3.1",
         "react-dom": "18.3.1",
         "storybook": "10.6.9",
-        "typescript": "6.0.3",
+        "tsdown": "0.23.7",
+        "typescript": "7.0.2",
         "vite": "8.4.0",
-        "vite-plugin-dts": "5.1.2",
         "vitest": "5.1.2"
     },
     "files": [
@@ -37,9 +66,10 @@
     ],
     "main": "./dist/formatting-inputs.umd.js",
     "module": "./dist/formatting-inputs.es.js",
-    "types": "./dist/index.d.ts",
+    "types": "./dist/formatting-inputs.es.d.ts",
     "exports": {
         ".": {
+            "types": "./dist/formatting-inputs.es.d.ts",
             "import": "./dist/formatting-inputs.es.js",
             "require": "./dist/formatting-inputs.umd.js"
         }
@@ -47,8 +77,5 @@
     "engines": {
         "node": ">=22.0.0"
     },
-    "resolutions": {
-        "string-width": "^4",
-        "strip-ansi": "^6"
-    }
+    "packageManager": "pnpm@12.26.0+sha512.5b4e5e08e703dcbc8bfe091e747d1cf70b3449d96da39137b050cb4904f3eaa4ce3cf9e45fb09a3290a64f03d8e8b370f95b90ef9a937fd00fb39f83348345a9"
 }

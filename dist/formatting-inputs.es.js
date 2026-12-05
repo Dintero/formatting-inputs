@@ -1,81 +1,179 @@
-import e, { useMemo as t, useRef as n } from "react";
+import React, { useMemo, useRef } from "react";
 // src/components/helpers.ts
-var r = (e, t, n) => (r) => {
-	let i = e.current;
-	i && t(i, "change"), n && n(r);
-}, i = (e, t, n) => (r) => {
-	let i = e.current;
-	i && t(i, "blur"), n && n(r);
-}, a = " ", o = (e) => {
-	let { blocks: t = [], separators: n = [], overflow: r = !1 } = e, i = +!r;
-	return t.length - i > n.length ? [...n, a] : n;
-}, s = (e, t, n) => (n && (e = e.filter((e) => n.test(e))), e.filter((e) => !(t || [a]).includes(e))), c = (e, t, n, r, i) => {
-	if (!t || t.length === 0) return e.join("");
-	let o = t.map((r, o) => {
-		let s = e.splice(0, r), c = s.length === r, l = o === t.length - 1, u = e.length;
-		if (!l && u || c && i && !l) {
-			let e = (n || [])[o] ?? a;
-			s.push(e);
+const createChangeEventManipulator = (ref, manipulator, onChange) => {
+	return (e) => {
+		const current = ref.current;
+		if (current) manipulator(current, "change");
+		if (onChange) onChange(e);
+	};
+};
+const createBlurEventManipulator = (ref, manipulator, onBlur) => {
+	return (e) => {
+		const current = ref.current;
+		if (current) manipulator(current, "blur");
+		if (onBlur) onBlur(e);
+	};
+};
+// src/components/BlocksRangeInput/blocksRangeHelpers.ts
+const defaultSeparator = " ";
+const getSignificantSeparators = (options) => {
+	const { blocks = [], separators = [], overflow = false } = options;
+	const offset = overflow ? 0 : 1;
+	return blocks.length - offset > separators.length ? [...separators, defaultSeparator] : separators;
+};
+const removeBlocksRangeFormat = (chars, separators, range) => {
+	if (range) chars = chars.filter((c) => range.test(c));
+	return chars.filter((char) => !(separators || [defaultSeparator]).includes(char));
+};
+const addBlocksRangeFormat = (chars, blocks, separators, overflow, addTrailingSeparator) => {
+	if (!blocks || blocks.length === 0) return chars.join("");
+	const chunked = blocks.map((block, i) => {
+		const part = chars.splice(0, block);
+		const isFullBlock = part.length === block;
+		const isLastBlock = i === blocks.length - 1;
+		const hasNextPart = chars.length;
+		if (!isLastBlock && hasNextPart || isFullBlock && addTrailingSeparator && !isLastBlock) {
+			const separator = (separators || [])[i] ?? defaultSeparator;
+			part.push(separator);
 		}
-		return s.join("");
+		return part.join("");
 	});
-	return r && e.length && (o.push((n || [])[t.length] || a), o.push(e.join(""))), o.join("");
-}, l = (e, t, n) => {
-	let r = (e || "").split(""), i = t.blocks || [], a = o(t);
-	return c(s(r, a, t.range), i, a, t.overflow ?? !1, n ?? !1);
-}, u = (e, t) => {
-	let n = (t.blocks ?? []).reduce((e, t) => e + t, 0) + Array((Math.max((t.blocks ?? []).length - 1), 0)).fill("").reduce((e, n, r) => e + ((t.separators ?? [])[r] ?? a).length, 0);
-	return e.length >= n;
-}, d = (e, t, n, r, i) => {
-	if (n === "change") return r && i;
-	if (n === "blur") {
-		let n = (t.separators ?? [a]).includes(e[e.length - 1]);
-		return !u(e, t) && n;
+	if (overflow && chars.length) {
+		chunked.push((separators || [])[blocks.length] || defaultSeparator);
+		chunked.push(chars.join(""));
 	}
-	return !1;
-}, f = (e, t) => {
-	let n = e;
-	return (e, r) => {
-		let { value: i, selectionStart: a, selectionEnd: o } = e, s = n.length < i.length, c = i.length === a && i.length === o, u = l(i, t, d(i, t, r, s, c));
-		e.value = u, r === "change" && (c ? (e.selectionStart = u.length, e.selectionEnd = u.length) : (e.selectionStart = a, e.selectionEnd = o)), n = e.value;
+	return chunked.join("");
+};
+const formatBlocksRange = (value, options, addTrailingSeparator) => {
+	const chars = (value || "").split("");
+	const blocks = options.blocks || [];
+	const separators = getSignificantSeparators(options);
+	const unformatted = removeBlocksRangeFormat(chars, separators, options.range);
+	return addBlocksRangeFormat(unformatted, blocks, separators, options.overflow ?? false, addTrailingSeparator ?? false);
+};
+const hasFullLengthOrMore = (value, options) => {
+	const fullLength = (options.blocks ?? []).reduce((acc, block) => acc + block, 0) + new Array((Math.max((options.blocks ?? []).length - 1), 0)).fill("").reduce((acc, _, i) => {
+		return acc + ((options.separators ?? [])[i] ?? defaultSeparator).length;
+	}, 0);
+	return value.length >= fullLength;
+};
+const checkShouldAddTrailingSeparator = (value, options, eventType, didAdd, isAtLastPosition) => {
+	if (eventType === "change") return didAdd && isAtLastPosition;
+	if (eventType === "blur") {
+		const isLastSeparator = (options.separators ?? [defaultSeparator]).includes(value[value.length - 1]);
+		return !hasFullLengthOrMore(value, options) && isLastSeparator;
+	}
+	return false;
+};
+// src/components/BlocksRangeInput/BlocksRangeInput.tsx
+const formattedInputManipulator = (defaultValue, options) => {
+	let prevValue = defaultValue;
+	return (input, event) => {
+		const { value, selectionStart, selectionEnd } = input;
+		const didAdd = prevValue.length < value.length;
+		const isCursorAtLastPosition = value.length === selectionStart && value.length === selectionEnd;
+		const addTrailingSeparator = checkShouldAddTrailingSeparator(value, options, event, didAdd, isCursorAtLastPosition);
+		const formatted = formatBlocksRange(value, options, addTrailingSeparator);
+		input.value = formatted;
+		if (event === "change") {
+			if (isCursorAtLastPosition) {
+				input.selectionStart = formatted.length;
+				input.selectionEnd = formatted.length;
+			} else {
+				input.selectionStart = selectionStart;
+				input.selectionEnd = selectionEnd;
+			}
+		}
+		prevValue = input.value;
 	};
-}, p = ({ options: a, defaultValue: o, onChange: s, onBlur: c, ...u }) => {
-	let d = t(() => l(o ? `${o}` : "", a, !1), [o, a]), p = t(() => f(d, a), [d, a]), m = n(null);
-	return /* @__PURE__ */ e.createElement("input", {
-		ref: m,
-		defaultValue: d ?? "",
-		onChange: r(m, p, s),
-		onBlur: i(m, p, c),
-		...u
-	});
-}, m = ".", h = " ", g = 0, _ = !1, v = (e, t, n, r) => (r ? e.replace(/^0+/, "") || "0" : e).split("").reverse().reduce((e, n, r) => `${n}${r % 3 == 0 && r > 0 ? t : ""}${e}`, "") || (n ? "0" : ""), y = (e, t, n) => {
-	let r = e.substring(0, t);
-	return n ? r.padEnd(t, "0") : r;
-}, b = (e, t, n) => {
-	if (e === "") return "";
-	let { delimiter: r = m, separator: i = h, decimals: a = g, padDecimals: o = _ } = t, s = e.includes(r), [c = "", l = ""] = e.split(r).map((e) => e.replace(/\D/g, ""));
-	if (!s && c === "" && l === "") return "";
-	let u = n === "blur" && a > 0 && o, d = y(l, a, u), f = a > 0 && (s || u);
-	return `${v(c, i, n === "blur" && f, n === "blur")}${f && (n !== "blur" || d !== "") ? r : ""}${d}`;
-}, x = (e, t, n) => {
-	let { delimiter: r = m } = n, i = e.replace(r, "");
-	return e.includes(r) && i === t;
-}, S = (e, t) => {
-	let n = e;
-	return (e, r) => {
-		let { value: i, selectionStart: a, selectionEnd: o } = e, s = n.length < i.length, c = i.length === a && i.length === o, l = x(n, i, t), u = b(i, t, r);
-		e.value = u, r === "change" && (c ? (e.selectionStart = u.length, e.selectionEnd = u.length) : s ? (e.selectionStart = (a || 0) + (u.length - i.length), e.selectionEnd = (o || 0) + (u.length - i.length)) : l ? (e.selectionStart = (a || 0) + 1, e.selectionEnd = (o || 0) + 1) : (e.selectionStart = a, e.selectionEnd = o)), n = e.value;
-	};
-}, C = ({ options: a, defaultValue: o, onChange: s, onBlur: c, ...l }) => {
-	let u = t(() => b(o ? `${o}` : "", a, "blur"), [o, a]), d = t(() => S(u, a), [u, a]), f = n(null);
-	return /* @__PURE__ */ e.createElement("input", {
-		ref: f,
-		defaultValue: u ?? "",
-		onChange: r(f, d, s),
-		onBlur: i(f, d, c),
-		inputMode: "decimal",
-		style: { textAlign: "right" },
-		...l
+};
+const BlocksRangeInput = ({ options, defaultValue, onChange, onBlur, ...props }) => {
+	const formattedDefaultValue = useMemo(() => formatBlocksRange(defaultValue ? `${defaultValue}` : "", options, false), [defaultValue, options]);
+	const manipulator = useMemo(() => formattedInputManipulator(formattedDefaultValue, options), [formattedDefaultValue, options]);
+	const inputRef = useRef(null);
+	return /* @__PURE__ */ React.createElement("input", {
+		ref: inputRef,
+		defaultValue: formattedDefaultValue ?? "",
+		onChange: createChangeEventManipulator(inputRef, manipulator, onChange),
+		onBlur: createBlurEventManipulator(inputRef, manipulator, onBlur),
+		...props
 	});
 };
-export { p as BlocksRangeInput, C as NumberInput };
+// src/components/BlocksRangeInput/index.ts
+var BlocksRangeInput_default = BlocksRangeInput;
+// src/components/NumberInput/numberHelpers.ts
+const DEFAULT_DELIMITER = ".";
+const DEFAULT_SEPARATOR = " ";
+const DEFAULT_DECIMALS = 0;
+const DEFAULT_PAD_DECIMALS = false;
+const formatDiscreteNumberPart = (value, separator, addZeroIfEmpty, shouldStripLeadingZeros) => {
+	return (shouldStripLeadingZeros ? value.replace(/^0+/, "") || "0" : value).split("").reverse().reduce((acc, char, idx) => {
+		return `${char}${idx % 3 === 0 && idx > 0 ? separator : ""}${acc}`;
+	}, "") || (addZeroIfEmpty ? "0" : "");
+};
+const formatDecimalNumberPart = (value, decimals, padDecimals) => {
+	const cut = value.substring(0, decimals);
+	if (padDecimals) return cut.padEnd(decimals, "0");
+	return cut;
+};
+const formatNumber = (value, options, event) => {
+	if (value === "") return "";
+	const { delimiter = DEFAULT_DELIMITER, separator = DEFAULT_SEPARATOR, decimals = DEFAULT_DECIMALS, padDecimals = DEFAULT_PAD_DECIMALS } = options;
+	const hasDelimiter = value.includes(delimiter);
+	const [discrete = "", decimal = ""] = value.split(delimiter).map((v) => v.replace(/\D/g, ""));
+	if (!hasDelimiter && discrete === "" && decimal === "") return "";
+	const shouldPadDecimals = event === "blur" && decimals > 0 && padDecimals;
+	const decimalFormatted = formatDecimalNumberPart(decimal, decimals, shouldPadDecimals);
+	const shouldAddDecimals = decimals > 0 && (hasDelimiter || shouldPadDecimals);
+	return `${formatDiscreteNumberPart(discrete, separator, event === "blur" && shouldAddDecimals, event === "blur")}${shouldAddDecimals && !(event === "blur" && decimalFormatted === "") ? delimiter : ""}${decimalFormatted}`;
+};
+const checkDidRemoveDecimalDelimiter = (oldValue, value, options) => {
+	const { delimiter = DEFAULT_DELIMITER } = options;
+	const oldWithoutDelimiter = oldValue.replace(delimiter, "");
+	return oldValue.includes(delimiter) && oldWithoutDelimiter === value;
+};
+// src/components/NumberInput/NumberInput.tsx
+const createNumberManipulator = (defaultValue, options) => {
+	let prevValue = defaultValue;
+	return (input, event) => {
+		const { value, selectionStart, selectionEnd } = input;
+		const didAdd = prevValue.length < value.length;
+		const isCursorAtLastPosition = value.length === selectionStart && value.length === selectionEnd;
+		const didRemoveDelimiter = checkDidRemoveDecimalDelimiter(prevValue, value, options);
+		const formatted = formatNumber(value, options, event);
+		input.value = formatted;
+		if (event === "change") {
+			if (isCursorAtLastPosition) {
+				input.selectionStart = formatted.length;
+				input.selectionEnd = formatted.length;
+			} else if (didAdd) {
+				input.selectionStart = (selectionStart || 0) + (formatted.length - value.length);
+				input.selectionEnd = (selectionEnd || 0) + (formatted.length - value.length);
+			} else if (didRemoveDelimiter) {
+				input.selectionStart = (selectionStart || 0) + 1;
+				input.selectionEnd = (selectionEnd || 0) + 1;
+			} else {
+				input.selectionStart = selectionStart;
+				input.selectionEnd = selectionEnd;
+			}
+		}
+		prevValue = input.value;
+	};
+};
+const NumberInput = ({ options, defaultValue, onChange, onBlur, ...props }) => {
+	const formattedDefaultValue = useMemo(() => formatNumber(defaultValue ? `${defaultValue}` : "", options, "blur"), [defaultValue, options]);
+	const manipulator = useMemo(() => createNumberManipulator(formattedDefaultValue, options), [formattedDefaultValue, options]);
+	const inputRef = useRef(null);
+	return /* @__PURE__ */ React.createElement("input", {
+		ref: inputRef,
+		defaultValue: formattedDefaultValue ?? "",
+		onChange: createChangeEventManipulator(inputRef, manipulator, onChange),
+		onBlur: createBlurEventManipulator(inputRef, manipulator, onBlur),
+		inputMode: "decimal",
+		style: { textAlign: "right" },
+		...props
+	});
+};
+// src/components/NumberInput/index.ts
+var NumberInput_default = NumberInput;
+export { BlocksRangeInput_default as BlocksRangeInput, NumberInput_default as NumberInput };

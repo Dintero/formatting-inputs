@@ -56,7 +56,7 @@ export type NumberInputOptions = {
 # Testing
 
 ```
-yarn test
+pnpm test
 ```
 
 # Storybook
@@ -64,7 +64,7 @@ yarn test
 See a list of potential use cases. Also handy during development to test multiple permutations of the options in one place.
 
 ```
-yarn storybook
+pnpm storybook
 ```
 
 # biome
@@ -73,16 +73,16 @@ Used for codestyle and lint
 
 ```
 # fix formatting
-yarn prettier --write
+pnpm biome check --write
 
 # lint
-yarn lint
+pnpm lint
 ```
 
 # Build
 
 ```
-yarn build
+pnpm build
 ```
 
 # Creating a new release

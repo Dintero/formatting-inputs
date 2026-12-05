@@ -15,7 +15,7 @@ const Template: StoryFn<typeof NumberInput> = (args) => (
     <NumberInput {...args} />
 );
 
-export const DefaultWithDecimals = Template.bind({});
+export const DefaultWithDecimals: typeof Template = Template.bind({});
 // More on args: https://storybook.js.org/docs/react/writing-stories/args
 DefaultWithDecimals.args = {
     options: {
@@ -25,7 +25,7 @@ DefaultWithDecimals.args = {
     placeholder: "0.00",
 };
 
-export const Norwegian = Template.bind({});
+export const Norwegian: typeof Template = Template.bind({});
 // More on args: https://storybook.js.org/docs/react/writing-stories/args
 Norwegian.args = {
     options: {
@@ -37,7 +37,7 @@ Norwegian.args = {
     placeholder: "1.000,00",
 };
 
-export const SwedishDanishFinish = Template.bind({});
+export const SwedishDanishFinish: typeof Template = Template.bind({});
 // More on args: https://storybook.js.org/docs/react/writing-stories/args
 SwedishDanishFinish.args = {
     options: {
@@ -49,7 +49,7 @@ SwedishDanishFinish.args = {
     placeholder: "1 000,00",
 };
 
-export const English = Template.bind({});
+export const English: typeof Template = Template.bind({});
 // More on args: https://storybook.js.org/docs/react/writing-stories/args
 English.args = {
     options: {
@@ -61,7 +61,7 @@ English.args = {
     placeholder: "1,000.00",
 };
 
-export const NoDecimals = Template.bind({});
+export const NoDecimals: typeof Template = Template.bind({});
 // More on args: https://storybook.js.org/docs/react/writing-stories/args
 NoDecimals.args = {
     options: {},

@@ -9,7 +9,7 @@
         "preview": "vite preview",
         "storybook": "storybook dev --no-version-updates",
         "build-storybook": "storybook build",
-        "lint": "yarn -s biome lint",
+        "lint": "yarn -s biome check",
         "test": "vitest run"
     },
     "peerDependencies": {
@@ -17,7 +17,7 @@
         "react-dom": "^18.2.0"
     },
     "devDependencies": {
-        "@biomejs/biome": "2.6.8",
+        "@biomejs/biome": "2.6.9",
         "@storybook/addon-docs": "10.6.5",
         "@storybook/addon-links": "10.6.5",
         "@storybook/react-vite": "10.6.5",

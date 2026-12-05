@@ -1,5 +1,5 @@
-import BlocksRangeInput from "./BlocksRangeInput";
 import type { BlocksRangeInputProps } from "./BlocksRangeInput";
+import BlocksRangeInput from "./BlocksRangeInput";
 
 export default BlocksRangeInput;
 

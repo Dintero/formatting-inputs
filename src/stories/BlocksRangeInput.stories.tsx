@@ -1,5 +1,4 @@
-import type { Meta, StoryFn } from "@storybook/react";
-// biome-ignore lint/correctness/noUnusedImports: React is needed for JSX runtime
+import type { Meta, StoryFn } from "@storybook/react-vite";
 import React from "react";
 
 import BlocksRangeInput from "../components/BlocksRangeInput";

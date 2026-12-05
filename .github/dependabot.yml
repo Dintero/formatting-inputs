@@ -14,10 +14,6 @@ updates:
      semver-minor-days: 7
      semver-patch-days: 7
    ignore:
-     - dependency-name: "@storybook/*"
-       versions: [">=9"]
-     - dependency-name: "storybook"
-       versions: [">=9"]
      - dependency-name: "react"
        versions: [">=19"]
      - dependency-name: "react-dom"

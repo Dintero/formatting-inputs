@@ -11,7 +11,7 @@ export default defineConfig({
     ],
     build: {
         lib: {
-            entry: resolve(__dirname, "src/components/index.ts"),
+            entry: resolve(import.meta.dirname, "src/components/index.ts"),
             name: "FormattingInputs",
             formats: ["es", "umd"],
             fileName: (format) => `formatting-inputs.${format}.js`,

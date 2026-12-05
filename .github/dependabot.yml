@@ -36,7 +36,7 @@ updates:
       vite:
         patterns:
           - "vite"
-          - "vite-plugin-dts"
+          - "tsdown"
           - "vitest"
       eslint:
         patterns:

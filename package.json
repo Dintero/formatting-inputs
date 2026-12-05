@@ -9,7 +9,7 @@
         "preview": "vite preview",
         "storybook": "storybook dev --no-version-updates",
         "build-storybook": "storybook build",
-        "lint": "yarn -s biome lint",
+        "lint": "yarn -s biome check",
         "test": "vitest run"
     },
     "peerDependencies": {

@@ -15,7 +15,7 @@ const Template: StoryFn<typeof BlocksRangeInput> = (args) => (
     <BlocksRangeInput {...args} />
 );
 
-export const CreditCard = Template.bind({});
+export const CreditCard: typeof Template = Template.bind({});
 // More on args: https://storybook.js.org/docs/react/writing-stories/args
 CreditCard.args = {
     options: {
@@ -27,7 +27,7 @@ CreditCard.args = {
     placeholder: "xxxx xxxx xxxx xxxx",
 };
 
-export const IsoDate = Template.bind({});
+export const IsoDate: typeof Template = Template.bind({});
 // More on args: https://storybook.js.org/docs/react/writing-stories/args
 IsoDate.args = {
     options: {
@@ -39,7 +39,7 @@ IsoDate.args = {
     placeholder: "yyyy-mm-dd",
 };
 
-export const PhoneNumber = Template.bind({});
+export const PhoneNumber: typeof Template = Template.bind({});
 // More on args: https://storybook.js.org/docs/react/writing-stories/args
 PhoneNumber.args = {
     options: {
@@ -49,7 +49,7 @@ PhoneNumber.args = {
     placeholder: "957 25 545",
 };
 
-export const Uuid = Template.bind({});
+export const Uuid: typeof Template = Template.bind({});
 // More on args: https://storybook.js.org/docs/react/writing-stories/args
 Uuid.args = {
     options: {
@@ -61,7 +61,7 @@ Uuid.args = {
     size: 38,
 };
 
-export const Aplhanumeric = Template.bind({});
+export const Aplhanumeric: typeof Template = Template.bind({});
 // More on args: https://storybook.js.org/docs/react/writing-stories/args
 Aplhanumeric.args = {
     options: {
@@ -70,7 +70,7 @@ Aplhanumeric.args = {
     placeholder: "abc1234",
 };
 
-export const HexColor = Template.bind({});
+export const HexColor: typeof Template = Template.bind({});
 // More on args: https://storybook.js.org/docs/react/writing-stories/args
 HexColor.args = {
     options: {

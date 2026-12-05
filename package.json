@@ -52,7 +52,7 @@
         "node": ">=22.0.0"
     },
     "resolutions": {
-        "string-width": "^4",
+        "string-width": "^8.0.0",
         "strip-ansi": "^6"
     }
 }
